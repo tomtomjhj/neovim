@@ -1722,12 +1722,12 @@ void adjust_skipcol(void)
   bool scrolled = false;
 
   validate_cheight(curwin);
-  if (curwin->w_cline_height == curwin->w_view_height
+  if (curwin->w_skipcol == 0 && curwin->w_cline_height == curwin->w_view_height
       // w_cline_height may be capped at w_view_height, check there aren't
       // actually more lines.
       && plines_win(curwin, curwin->w_cursor.lnum, false) <= curwin->w_view_height) {
-    // the line just fits in the window, don't scroll
-    reset_skipcol(curwin);
+    // Keep a fully visible line in view. If scrolling already clipped the
+    // line, adjust the offset below as needed to keep the cursor visible.
     return;
   }
 

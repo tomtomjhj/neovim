@@ -21,6 +21,23 @@ describe('smoothscroll', function()
     screen = Screen.new(40, 12)
   end)
 
+  it('scrolls an exact-height wrapped line with <C-D> and <C-U>', function()
+    command('set smoothscroll number scrolloff=0 scroll=3')
+    local height = api.nvim_win_get_height(0)
+    local width = api.nvim_win_get_width(0) - fn.getwininfo()[1].textoff
+    local lines = { ('x'):rep(width * height - 1) }
+    for _ = 1, height do
+      lines[#lines + 1] = 'next'
+    end
+    api.nvim_buf_set_lines(0, 0, -1, false, lines)
+    eq(height, api.nvim_win_text_height(0, { start_row = 0, end_row = 0 }).all)
+
+    feed('<C-D>')
+    eq(3 * width, fn.winsaveview().skipcol)
+    feed('<C-U>')
+    eq(0, fn.winsaveview().skipcol)
+  end)
+
   -- oldtest: Test_CtrlE_CtrlY_stop_at_end()
   it('disabled does not break <C-E> and <C-Y> stop at end', function()
     exec([[
